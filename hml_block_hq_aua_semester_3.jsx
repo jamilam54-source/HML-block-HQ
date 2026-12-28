@@ -899,8 +899,8 @@ export default function App() {
   const [examHistory, setExamHistory] = useState(saved?.examHistory || []);
   const [savedExam, setSavedExam] = useState(saved?.savedExam || null);
   const [selectedSourceIds, setSelectedSourceIds] = useState(saved?.selectedSourceIds || []);
-  const [useEntireLibrary, setUseEntireLibrary] = useState(saved?.useEntireLibrary !== undefined ? saved.useEntireLibrary : true);
-
+ const [useEntireLibrary, setUseEntireLibrary] = useState(saved?.useEntireLibrary !== undefined ? saved.useEntireLibrary : true);
+  const [aiGuides, setAiGuides] = useState({});
   // UI feedback states
   const [toast, setToast] = useState(null);
   const [lastSaved, setLastSaved] = useState(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
@@ -1575,7 +1575,7 @@ export default function App() {
   // ---------------------------------------------------------------------------
   const StudyGuidesView = () => {
     const [selectedLecId, setSelectedLecId] = useState(lectures[0]?.id || '');
-    const [aiGuides, setAiGuides] = useState({});
+    
     const [aiLoading, setAiLoading] = useState(false);
     const [aiError, setAiError] = useState('');
 
