@@ -1571,29 +1571,93 @@ export default function App() {
   };
 
   // ---------------------------------------------------------------------------
-  // 5. STUDY GUIDES
+  // 5. STUDY GUIDES (WITH LIVE GEMINI /api/generate INTEGRATION)
   // ---------------------------------------------------------------------------
   const StudyGuidesView = () => {
     const [selectedLecId, setSelectedLecId] = useState(lectures[0]?.id || '');
+    const [aiGuides, setAiGuides] = useState({});
+    const [aiLoading, setAiLoading] = useState(false);
+    const [aiError, setAiError] = useState('');
+
     const lec = lectures.find(l => l.id === selectedLecId) || lectures[0];
+    const generatedGuide = lec ? aiGuides[lec.id] : '';
+
+    const handleGenerateStudyGuide = async () => {
+      if (!lec) return;
+      setAiLoading(true);
+      setAiError('');
+      try {
+        const objectivesText = lec.los.map(code => {
+          const found = los.find(x => x.code === code);
+          return `- ${code}: ${found ? found.text : 'Covered in lecture slides'}`;
+        }).join('\n');
+
+        const prompt = `Create a comprehensive, medical school-level AUA Semester 3 HML study guide for: "${lec.title}" (${lec.professor}, ${lec.discipline}).
+
+Reference Summary:
+${lec.summary}
+
+High-Yield Keywords: ${lec.keywords.join(', ')}
+
+Learning Objectives to cover completely:
+${objectivesText}
+
+Please organize the guide cleanly with:
+1. Core Concepts & Mechanisms (in clear headings/bullets)
+2. High-Yield Lab / Diagnostic Differentiators
+3. Clinical Correlations & Exam Vignette Clues
+4. Quick-Recall Comparison Table or Summary
+5. Potential Exam Traps`;
+
+        const res = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to generate study guide');
+        setAiGuides(prev => ({ ...prev, [lec.id]: data.text }));
+        showToast('AI Study Guide generated!');
+      } catch (err) {
+        setAiError(err.message);
+      } finally {
+        setAiLoading(false);
+      }
+    };
 
     return (
       <div className="space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h1 className="font-serif text-2xl font-semibold text-[#2C2E2B]">Comprehensive Study Guides</h1>
-            <p className="text-sm text-[#525550]">Professor-faithful breakdowns separating AUA Lecture Content from Supplemental Explanations</p>
+            <p className="text-sm text-[#525550]">Professor-faithful breakdowns + live Gemini AI study guide generation</p>
           </div>
-          <select
-            value={selectedLecId}
-            onChange={e => setSelectedLecId(e.target.value)}
-            className="px-3.5 py-2.5 bg-white border border-[#C7BBAE] rounded-xl text-sm text-[#2C2E2B] max-w-md"
-          >
-            {lectures.map(l => (
-              <option key={l.id} value={l.id}>#{l.number} — {l.title}</option>
-            ))}
-          </select>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={selectedLecId}
+              onChange={e => { setSelectedLecId(e.target.value); setAiError(''); }}
+              className="px-3.5 py-2.5 bg-white border border-[#C7BBAE] rounded-xl text-sm text-[#2C2E2B] max-w-md"
+            >
+              {lectures.map(l => (
+                <option key={l.id} value={l.id}>#{l.number} — {l.title}</option>
+              ))}
+            </select>
+            <button
+              onClick={handleGenerateStudyGuide}
+              disabled={aiLoading}
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#4F6F5B] hover:bg-[#3e5948] disabled:opacity-60 text-white rounded-xl text-sm font-medium cursor-pointer"
+            >
+              <Sparkles className="w-4 h-4" />
+              {aiLoading ? 'Generating...' : 'Generate AI Study Guide'}
+            </button>
+          </div>
         </div>
+
+        {aiError && (
+          <div className="bg-red-50 border border-red-200 text-red-800 rounded-xl px-4 py-3 text-xs">
+            {aiError}
+          </div>
+        )}
 
         {lec && (
           <div className="space-y-4">
@@ -1606,6 +1670,29 @@ export default function App() {
               <h2 className="font-serif text-2xl font-semibold text-[#2C2E2B]">{lec.title}</h2>
               <p className="text-sm text-[#525550] mt-1">{lec.professor} • {lec.pages} pages analyzed</p>
             </div>
+
+            {/* Live AI Generated Study Guide */}
+            {generatedGuide && (
+              <div className="bg-white border-2 border-[#4F6F5B]/40 rounded-2xl p-6 space-y-3 shadow-xs">
+                <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#E6DFD5]">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#4F6F5B]">
+                    <Sparkles className="w-4 h-4" /> AI-Generated Comprehensive Study Guide
+                  </div>
+                  <button
+                    onClick={() => {
+                      navigator.clipboard?.writeText(generatedGuide);
+                      showToast('Copied study guide!');
+                    }}
+                    className="text-xs text-[#4F6F5B] hover:underline font-medium cursor-pointer"
+                  >
+                    Copy Text
+                  </button>
+                </div>
+                <div className="text-sm text-[#2C2E2B] leading-relaxed whitespace-pre-wrap">
+                  {generatedGuide}
+                </div>
+              </div>
+            )}
 
             {/* Primary AUA Content */}
             <div className="bg-white border-l-4 border-[#4F6F5B] border border-[#E6DFD5] rounded-xl p-6 space-y-3">
@@ -1910,7 +1997,6 @@ export default function App() {
     }, [mode, timed]);
 
     const startExam = () => {
-      // Build pool repeating/cycling base AUA vignettes to support 25–150 Q exams cleanly
       const pool = [];
       for (let i = 0; i < qCount; i++) {
         const base = mcqs[i % mcqs.length];
@@ -1920,7 +2006,7 @@ export default function App() {
       setAnswers({});
       setFlagged([]);
       setCurr(0);
-      setSecondsLeft(qCount * 90); // 1.5 min per question (USMLE/AUA standard)
+      setSecondsLeft(qCount * 90);
       setMode('running');
       setSavedExam(null);
     };
@@ -2239,41 +2325,47 @@ export default function App() {
   );
 
   // ---------------------------------------------------------------------------
-  // 11. AI TUTOR
+  // 11. AI TUTOR (WITH LIVE GEMINI /api/generate INTEGRATION)
   // ---------------------------------------------------------------------------
   const AITutorView = () => {
     const [teachingMode, setTeachingMode] = useState(false);
     const [input, setInput] = useState('');
+    const [sending, setSending] = useState(false);
     const [messages, setMessages] = useState([
       {
         role: 'ai',
-        text: 'Welcome to your HML Block HQ AI Tutor! I am grounded strictly in your 18 synced AUA Notebook PDFs. Ask me about DIC vs. TTP, Warfarin vs. Heparin, Multiple Myeloma, Warm vs. Cold AIHA, or Heme Biosynthesis.'
+        text: 'Welcome to your HML Block HQ AI Tutor! Ask me about DIC vs. TTP, Warfarin vs. Heparin, Multiple Myeloma, Warm vs. Cold AIHA, or Heme Biosynthesis.'
       }
     ]);
 
-    const send = (e) => {
+    const send = async (e) => {
       e.preventDefault();
-      if (!input.trim()) return;
+      if (!input.trim() || sending) return;
       const q = input.trim();
       setMessages(prev => [...prev, { role: 'user', text: q }]);
       setInput('');
+      setSending(true);
 
-      setTimeout(() => {
-        const ql = q.toLowerCase();
-        let reply = '';
-        if (teachingMode) {
-          reply = `[Teaching Mode Hint] Before I give the full answer, think about which lab test or mechanism from your AUA lectures separates these conditions. For "${q}", what happens to PT/aPTT or the primary surface receptor?`;
-        } else if (ql.includes('dic') || ql.includes('ttp')) {
-          reply = 'AUA Lecture Content (Notes & Interpretation: DIC, TMA, HIT, ITP): DIC is a consumptive coagulopathy (prolonged PT & aPTT, LOW fibrinogen, HIGH D-dimer, schistocytes — 47yo woman vignette). TTP/HUS are platelet-microthrombi disorders with NORMAL PT/aPTT.\n\nSupplemental Explanation: Always check fibrinogen first when differentiating DIC from TTP on an exam.';
-        } else if (ql.includes('warfarin') || ql.includes('heparin')) {
-          reply = 'AUA Lecture Content (Dr. Ujjal Bose — HML.21): Warfarin inhibits VKORC1 (monitored by PT/INR; factors II, VII, IX, X, Protein C & S). Unfractionated Heparin potentiates Antithrombin III (monitored by aPTT; reversed with Protamine sulfate).';
-        } else if (ql.includes('myeloma') || ql.includes('walden')) {
-          reply = 'AUA Lecture Content (Dr. Verma — HML.7): Multiple Myeloma features CRAB criteria, IgG/IgA M-spike, and punched-out lytic bone lesions (68yo man vignette). Waldenström Macroglobulinemia features an IgM M-spike and hyperviscosity WITHOUT lytic bone lesions.';
-        } else {
-          reply = `AUA Lecture Content: Based on your ${useEntireLibrary ? 'entire 18-document AUA HML library' : `${selectedSourceIds.length} selected sources`}, review the mapped learning objective in Study Guides or test yourself with a targeted vignette in the MCQ Question Bank for "${q}".`;
-        }
-        setMessages(prev => [...prev, { role: 'ai', text: reply }]);
-      }, 350);
+      try {
+        const prompt = `${teachingMode
+          ? 'You are a Socratic medical school tutor in Teaching Mode for AUA Semester 3 HML. Give a concise, helpful hint and ask a guiding question WITHOUT giving away the final answer immediately.'
+          : 'You are an expert medical school tutor for AUA Semester 3 HML (Hematolymphoid & Musculoskeletal). Answer clearly, concisely, and accurately with high-yield exam takeaways.'}
+
+Student question: ${q}`;
+
+        const res = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Tutor API error');
+        setMessages(prev => [...prev, { role: 'ai', text: data.text }]);
+      } catch (err) {
+        setMessages(prev => [...prev, { role: 'ai', text: `Error: ${err.message}` }]);
+      } finally {
+        setSending(false);
+      }
     };
 
     return (
@@ -2281,7 +2373,7 @@ export default function App() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h1 className="font-serif text-2xl font-semibold text-[#2C2E2B]">AI Personal Tutor</h1>
-            <p className="text-sm text-[#525550]">Grounded in your AUA Notebook PDFs with clear source labeling</p>
+            <p className="text-sm text-[#525550]">Powered by Gemini via your secure /api/generate endpoint</p>
           </div>
           <label className="inline-flex items-center gap-2 bg-white border border-[#C7BBAE] px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer">
             <input type="checkbox" checked={teachingMode} onChange={e => setTeachingMode(e.target.checked)} className="accent-[#4F6F5B]" />
@@ -2300,6 +2392,13 @@ export default function App() {
                 </div>
               </div>
             ))}
+            {sending && (
+              <div className="flex justify-start">
+                <div className="bg-[#FAF8F5] border border-[#E6DFD5] text-[#525550] rounded-2xl px-4 py-2.5 text-xs">
+                  Thinking...
+                </div>
+              </div>
+            )}
           </div>
           <form onSubmit={send} className="mt-4 flex gap-2">
             <input
@@ -2308,7 +2407,7 @@ export default function App() {
               placeholder="Ask about DIC, Warfarin, Multiple Myeloma, AIHA, or any HML objective..."
               className="flex-1 px-4 py-2.5 bg-[#FAF8F5] border border-[#E6DFD5] rounded-xl text-sm focus:outline-none focus:border-[#6B8E78]"
             />
-            <button type="submit" className="px-4 py-2.5 bg-[#4F6F5B] text-white rounded-xl cursor-pointer">
+            <button type="submit" disabled={sending} className="px-4 py-2.5 bg-[#4F6F5B] disabled:opacity-60 text-white rounded-xl cursor-pointer">
               <Send className="w-4 h-4" />
             </button>
           </form>
