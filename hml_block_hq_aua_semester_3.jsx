@@ -1661,6 +1661,24 @@ Please organize the guide cleanly with:
 
         {lec && (
           <div className="space-y-4">
+            {aiGuides[lec.id] && (
+  <div className="bg-white border-2 border-[#4F6F5B] rounded-2xl p-6 space-y-3 shadow-sm">
+    <div className="flex items-center justify-between gap-2 border-b border-[#E5E0D5] pb-3">
+      <h3 className="font-serif text-lg font-semibold text-[#2C2E2B]">
+        AI-Generated Comprehensive Study Guide
+      </h3>
+      <button
+        onClick={() => setAiGuides(prev => ({ ...prev, [lec.id]: '' }))}
+        className="text-xs text-[#525550] hover:text-red-700"
+      >
+        Clear
+      </button>
+    </div>
+    <div className="whitespace-pre-wrap text-sm leading-relaxed text-[#2C2E2B]">
+      {aiGuides[lec.id]}
+    </div>
+  </div>
+)}
             {/* Header Card */}
             <div className="bg-white border border-[#E6DFD5] rounded-2xl p-6">
               <div className="flex flex-wrap items-center gap-2 mb-2">
