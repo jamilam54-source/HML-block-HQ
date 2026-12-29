@@ -901,6 +901,7 @@ export default function App() {
   const [selectedSourceIds, setSelectedSourceIds] = useState(saved?.selectedSourceIds || []);
  const [useEntireLibrary, setUseEntireLibrary] = useState(saved?.useEntireLibrary !== undefined ? saved.useEntireLibrary : true);
   const [aiGuides, setAiGuides] = useState({});
+  const [selectedLecId, setSelectedLecId] = useState(lectures[0]?.id || '');
   // UI feedback states
   const [toast, setToast] = useState(null);
   const [lastSaved, setLastSaved] = useState(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
@@ -1574,7 +1575,7 @@ export default function App() {
   // 5. STUDY GUIDES (WITH LIVE GEMINI /api/generate INTEGRATION)
   // ---------------------------------------------------------------------------
   const StudyGuidesView = () => {
-    const [selectedLecId, setSelectedLecId] = useState(lectures[0]?.id || '');
+    
     
     const [aiLoading, setAiLoading] = useState(false);
     const [aiError, setAiError] = useState('');
