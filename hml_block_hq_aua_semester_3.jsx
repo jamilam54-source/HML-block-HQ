@@ -58,7 +58,7 @@ const INITIAL_LECTURES = [
     professor: 'Dr. Perumbilavil Rajesh',
     discipline: 'Microbiology',
     fileName: 'HML22_Infections_Hematopoietic_Part3_Rajesh.pdf',
-    pdfUrl: 'https://drive.google.com/file/d/1AcyeXRxV5yW9SoathfS3sr1dDQyM7ZTz/view?usp=drive_link'
+    pdfUrl: 'https://drive.google.com/file/d/1AcyeXRxV5yW9SoathfS3sr1dDQyM7ZTz/view?usp=drive_link',
     pages: 48,
     diagrams: 12,
     tables: 6,
