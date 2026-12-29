@@ -58,6 +58,7 @@ const INITIAL_LECTURES = [
     professor: 'Dr. Perumbilavil Rajesh',
     discipline: 'Microbiology',
     fileName: 'HML22_Infections_Hematopoietic_Part3_Rajesh.pdf',
+    pdfUrl: 'https://drive.google.com/file/d/1AcyeXRxV5yW9SoathfS3sr1dDQyM7ZTz/view?usp=drive_link'
     pages: 48,
     diagrams: 12,
     tables: 6,
@@ -75,6 +76,7 @@ const INITIAL_LECTURES = [
     professor: 'Dr. Ujjal Bose',
     discipline: 'Pharmacology',
     fileName: 'HML21_Anticoagulants_Bose.pdf',
+    pdfUrl: 'https://drive.google.com/file/d/1kDhwlSIF80Ptpv_hlx8e8A4BOwLoQt-g/view?usp=drive_link'
     pages: 32,
     diagrams: 8,
     tables: 4,
@@ -92,6 +94,7 @@ const INITIAL_LECTURES = [
     professor: 'Dr. Merin Chandanathil',
     discipline: 'Physiology',
     fileName: 'HML10_Erythropoiesis_RBC_Indices_Chandanathil.pdf',
+    pdfUrl: 'https://drive.google.com/file/d/1NR6i5Fo6exWjEdnShtbXRn7NeU8Vc077/view?usp=sharing'
     pages: 54,
     diagrams: 15,
     tables: 7,
@@ -109,6 +112,7 @@ const INITIAL_LECTURES = [
     professor: 'AUA HML Faculty Notes',
     discipline: 'Pathology',
     fileName: 'HML_Notes_DIC_TMA_TTP_HUS_HIT_ITP.pdf',
+    pdfUrl: 'https://drive.google.com/file/d/1vzPAi07a6WKKDI5yP4WK_YW9-kq42RzC/view?usp=drive_link'
     pages: 18,
     diagrams: 3,
     tables: 5,
@@ -126,6 +130,7 @@ const INITIAL_LECTURES = [
     professor: 'Dr. Seemitr Verma',
     discipline: 'Pathology',
     fileName: 'HML4_MPN_MDS_Chronic_Leukemias_Verma.pdf',
+    pdfUrl: 'https://drive.google.com/file/d/1I9eBZABJQ8JjEJnMx1lI7rTGTYo-d5N7/view?usp=drive_link'
     pages: 44,
     diagrams: 11,
     tables: 8,
@@ -143,6 +148,7 @@ const INITIAL_LECTURES = [
     professor: 'Dr. Perumbilavil Rajesh',
     discipline: 'Microbiology',
     fileName: 'HML_Main_References_List.pdf',
+    pdfUrl: 'https://drive.google.com/file/d/1AxAxN9d1CgLs967q6zaWe4rrFx9JdigS/view?usp=drive_link'
     pages: 6,
     diagrams: 0,
     tables: 1,
@@ -160,6 +166,7 @@ const INITIAL_LECTURES = [
     professor: 'Dr. Seemitr Verma',
     discipline: 'Pathology',
     fileName: 'HML7_Multiple_Myeloma_Waldenstrom_Verma.pdf',
+    pdfUrl: 'https://drive.google.com/file/d/1bo5W-mGCmfbmbQ_YxVbo2W4sWhT6wJPB/view?usp=drive_link'
     pages: 38,
     diagrams: 9,
     tables: 4,
@@ -177,6 +184,7 @@ const INITIAL_LECTURES = [
     professor: 'Dr. Seemitr Verma',
     discipline: 'Pathology',
     fileName: 'HML2_WBC_NonNeoplastic_Verma.pdf',
+    pdfUrl: 'https://drive.google.com/file/d/1w2DRxaGJuZUQE_swq87w7-8iP0BpgsDL/view?usp=drive_link'
     pages: 36,
     diagrams: 7,
     tables: 5,
@@ -194,6 +202,7 @@ const INITIAL_LECTURES = [
     professor: 'Dr. Seemitr Verma',
     discipline: 'Immunology',
     fileName: 'HML16_9_AIHA_Direct_Coombs.pdf',
+    pdfUrl: 'https://drive.google.com/file/d/1m8Syk6ruiSFTNlSLmGEC4k1wGc_JzBnq/view?usp=sharing'
     pages: 24,
     diagrams: 6,
     tables: 3,
@@ -211,6 +220,7 @@ const INITIAL_LECTURES = [
     professor: 'Dr. Seemitr Verma',
     discipline: 'Pathology',
     fileName: 'HML20_Bleeding_Disorders_1_Verma.pdf',
+    pdfUrl: 'https://drive.google.com/file/d/1_I672Tf-VkTJdzFkvtYCbjOC1enMVOb9/view?usp=sharing'
     pages: 46,
     diagrams: 10,
     tables: 6,
@@ -228,6 +238,7 @@ const INITIAL_LECTURES = [
     professor: 'AUA Biochemistry Faculty',
     discipline: 'Biochemistry',
     fileName: 'HML11_Heme_Biosynthesis_Degradation.pdf',
+    pdfUrl: 'https://drive.google.com/file/d/1MRYR6Ie369iTdoRhlxkHgfBR219nJX2-/view?usp=sharing'
     pages: 40,
     diagrams: 9,
     tables: 5,
@@ -245,6 +256,7 @@ const INITIAL_LECTURES = [
     professor: 'Dr. Seemitr Verma',
     discipline: 'Pathology',
     fileName: 'HML16_5_Hemolytic_Anemia_3_Verma.pdf',
+    pdfUrl: 'https://drive.google.com/file/d/1TxnNgcLFxDXASHU6Zq8rq00WhzwYi2ud/view?usp=sharing'
     pages: 42,
     diagrams: 11,
     tables: 4,
@@ -262,6 +274,7 @@ const INITIAL_LECTURES = [
     professor: 'Dr. Seemitr Verma',
     discipline: 'Pathology',
     fileName: 'HML8_Langerhans_Thymus_HLH_Spleen_Verma.pdf',
+    pdfUrl: 'https://drive.google.com/file/d/1YGIQ68r7k-bamYL_VbS2ojqhTfx0zTzl/view?usp=drive_link'
     pages: 34,
     diagrams: 8,
     tables: 5,
@@ -279,6 +292,7 @@ const INITIAL_LECTURES = [
     professor: 'Dr. Merin Chandanathil',
     discipline: 'Physiology',
     fileName: 'HML19_Hemostasis_Anticoagulant_Factors_Chandanathil.pdf',
+    pdfUrl: 'https://drive.google.com/file/d/1hQeXJh8xHXWDPRg_aV0Pg7TKwW1-LMsQ/view?usp=drive_link'
     pages: 45,
     diagrams: 13,
     tables: 6,
@@ -296,6 +310,7 @@ const INITIAL_LECTURES = [
     professor: 'Dr. Seemitr Verma',
     discipline: 'Pathology',
     fileName: 'HML3_Acute_Leukemias_CLL_HCL_Verma.pdf',
+    pdfUrl: 'https://drive.google.com/file/d/1BPNuKcWvfW1Dd-kEjE1NnEizUyrhnvHO/view?usp=drive_link'
     pages: 50,
     diagrams: 14,
     tables: 7,
@@ -313,6 +328,7 @@ const INITIAL_LECTURES = [
     professor: 'Dr. Seemitr Verma',
     discipline: 'Pathology',
     fileName: 'HML6_Lymphomas_Myeloma_Verma.pdf',
+    pdfUrl: 'https://drive.google.com/file/d/1Y9GF3CRLng60MsPVmzZ_Tc74xNhPI8Zb/view?usp=drive_link'
     pages: 58,
     diagrams: 16,
     tables: 8,
@@ -330,6 +346,7 @@ const INITIAL_LECTURES = [
     professor: 'Dr. Merin Chandanathil',
     discipline: 'Physiology',
     fileName: 'HML17_Physiology_Blood_Groups_Chandanathil.pdf',
+    pdfUrl: 'https://drive.google.com/file/d/1BePoQODqvv2sKfc3D9pmi9PXeWmNaCYc/view?usp=drive_link'
     pages: 30,
     diagrams: 8,
     tables: 5,
@@ -347,6 +364,7 @@ const INITIAL_LECTURES = [
     professor: 'Dr. Perumbilavil Rajesh',
     discipline: 'Immunology',
     fileName: 'HML18_TypeII_HS_Rh_HDN.pdf',
+    pdfUrl: 'https://drive.google.com/file/d/1sjVA3c3vJdYkYeOKFazCXh_6nt382DAP/view?usp=drive_link'
     pages: 35,
     diagrams: 9,
     tables: 4,
@@ -1688,6 +1706,14 @@ Please organize the guide cleanly with:
               </div>
               <h2 className="font-serif text-2xl font-semibold text-[#2C2E2B]">{lec.title}</h2>
               <p className="text-sm text-[#525550] mt-1">{lec.professor} • {lec.pages} pages analyzed</p>
+              <a
+  href={lec.pdfUrl || `/pdfs/${lec.fileName}`}
+  target="_blank"
+  rel="noopener noreferrer"
+  className="inline-flex items-center gap-1.5 mt-3 px-3.5 py-2 bg-[#F3EFEA] hover:bg-[#4F6F5B] hover:text-white border border-[#C7BBAE] rounded-xl text-xs font-medium text-[#2C2E2B] transition-colors"
+>
+  <FileText className="w-3.5 h-3.5" /> Open Original PDF
+</a>
             </div>
 
             {/* Live AI Generated Study Guide */}
