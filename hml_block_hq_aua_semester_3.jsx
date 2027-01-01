@@ -706,6 +706,8 @@ const NAV_ITEMS = [
   { id: 'upload', label: 'Upload Center', icon: UploadCloud },
   { id: 'notebook-sync', label: 'Notebook PDF Integration', icon: FileCheck2 },
   { id: 'study-guides', label: 'Study Guides', icon: BookOpen },
+  { id: 'slide-reader', label: 'Slide Reader & AI Teacher', icon: FileCheck2 },
+  { id: 'cheat-sheets', label: 'Heme/Onc Cheat Sheets', icon: BookOpen },
   { id: 'los', label: 'Learning Objectives', icon: Target },
   { id: 'mcq-bank', label: 'MCQ Question Bank', icon: HelpCircle },
   { id: 'exam-sim', label: 'Examination Simulator', icon: ClipboardCheck },
@@ -1592,6 +1594,135 @@ export default function App() {
   // ---------------------------------------------------------------------------
   // 5. STUDY GUIDES (WITH LIVE GEMINI /api/generate INTEGRATION)
   // ---------------------------------------------------------------------------
+const SlideReaderView = () => {
+  const [slideNum, setSlideNum] = useState(1);
+  const [teacherMode, setTeacherMode] = useState('teach');
+  const [teacherOutput, setTeacherOutput] = useState('');
+  const [teacherLoading, setTeacherLoading] = useState(false);
+
+  const lec = lectures.find(l => l.id === selectedLecId) || lectures[0];
+
+  const getEmbedUrl = (url, fallbackFile) => {
+    if (url && url.includes('drive.google.com')) {
+      return url.replace(/\/view.*$/, '/preview');
+    }
+    return `/pdfs/${fallbackFile}#page=${slideNum}`;
+  };
+
+  const runSlideAction = async (mode) => {
+    if (!lec) return;
+    setTeacherMode(mode);
+    setTeacherLoading(true);
+    setTeacherOutput('');
+
+    const instructions = {
+      teach: `Act as an engaging medical school professor teaching Slide ${slideNum} of "${lec.title}". Break down the core mechanism clearly and include a brief clinical pearl.`,
+      summary: `Give a crisp 3–5 bullet concise summary for Slide ${slideNum} of "${lec.title}".`,
+      highYield: `List only the highest-yield USMLE Step 1 / AUA exam takeaways from Slide ${slideNum} of "${lec.title}".`,
+      quickCheck: `Write 1 board-style Quick Check multiple-choice question (A–D) based on Slide ${slideNum} of "${lec.title}", followed by the correct answer and a 2-sentence explanation.`
+    };
+
+    try {
+      const res = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          prompt: `${instructions[mode]}\n\nLecture Context: ${lec.summary}\nProfessor: ${lec.professor}\nDiscipline: ${lec.discipline}`
+        })
+      });
+      const data = await res.json();
+      setTeacherOutput(data.text || 'No response returned.');
+    } catch {
+      setTeacherOutput('Error reaching /api/generate. Verify your Vercel deployment.');
+    } finally {
+      setTeacherLoading(false);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-[#E6DFD5] rounded-2xl p-4">
+        <select
+          value={selectedLecId}
+          onChange={e => {
+            setSelectedLecId(e.target.value);
+            setSlideNum(1);
+            setTeacherOutput('');
+          }}
+          className="px-3 py-2 bg-[#FBF9F6] border border-[#E6DFD5] rounded-xl text-xs font-medium max-w-md"
+        >
+          {lectures.map(l => (
+            <option key={l.id} value={l.id}>
+              #{l.number} — {l.title}
+            </option>
+          ))}
+        </select>
+
+        <div className="flex items-center gap-2 text-xs">
+          <button
+            onClick={() => setSlideNum(s => Math.max(1, s - 1))}
+            className="px-3 py-1.5 bg-[#F3EFEA] rounded-lg font-medium cursor-pointer"
+          >
+            Prev Slide
+          </button>
+          <span className="font-mono font-semibold text-[#2C2E2B]">
+            Slide {slideNum} / {lec?.pages || '?'}
+          </span>
+          <button
+            onClick={() => setSlideNum(s => Math.min(lec?.pages || s + 1, s + 1))}
+            className="px-3 py-1.5 bg-[#F3EFEA] rounded-lg font-medium cursor-pointer"
+          >
+            Next Slide
+          </button>
+        </div>
+      </div>
+
+      <div className="grid lg:grid-cols-2 gap-4">
+        <div className="bg-white border border-[#E6DFD5] rounded-2xl overflow-hidden h-[620px]">
+          <iframe
+            key={`${lec?.id}-${slideNum}`}
+            src={getEmbedUrl(lec?.pdfUrl, lec?.fileName)}
+            title={lec?.title || 'Lecture PDF'}
+            className="w-full h-full border-0"
+            allow="autoplay"
+          />
+        </div>
+
+        <div className="bg-white border border-[#E6DFD5] rounded-2xl p-5 flex flex-col gap-4 h-[620px]">
+          <div className="flex flex-wrap gap-2">
+            {[
+              { id: 'teach', label: 'Teach This Slide' },
+              { id: 'summary', label: 'Concise Summary' },
+              { id: 'highYield', label: 'High-Yield Takeaways' },
+              { id: 'quickCheck', label: 'Quick Check Q' }
+            ].map(btn => (
+              <button
+                key={btn.id}
+                onClick={() => runSlideAction(btn.id)}
+                disabled={teacherLoading}
+                className={`px-3 py-2 rounded-xl text-xs font-medium cursor-pointer transition-colors ${
+                  teacherMode === btn.id && teacherOutput
+                    ? 'bg-[#4F6F5B] text-white'
+                    : 'bg-[#F3EFEA] text-[#2C2E2B] hover:bg-[#4F6F5B] hover:text-white'
+                }`}
+              >
+                {btn.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex-1 overflow-y-auto bg-[#FBF9F6] border border-[#E6DFD5] rounded-xl p-4 text-xs leading-relaxed text-[#2C2E2B] whitespace-pre-wrap">
+            {teacherLoading
+              ? `Analyzing Slide ${slideNum}...`
+              : teacherOutput || 'Select any AI Teacher button above to break down this slide.'}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+  
   const StudyGuidesView = () => {
     
     
@@ -2673,6 +2804,8 @@ Student question: ${q}`;
       case 'upload': return <UploadCenterView />;
       case 'notebook-sync': return <NotebookIntegrationView />;
       case 'study-guides': return <StudyGuidesView />;
+      case 'slide-reader': return <SlideReaderView />;
+      case 'cheat-sheets': return <CheatSheetsView />;
       case 'los': return <LearningObjectivesView />;
       case 'mcq-bank': return <MCQBankView />;
       case 'exam-sim': return <ExamSimulatorView />;
