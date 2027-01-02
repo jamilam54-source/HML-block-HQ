@@ -1722,7 +1722,201 @@ const SlideReaderView = () => {
   );
 };
 
-  
+  const CheatSheetsView = () => {
+  const [tab, setTab] = useState('coag');
+  const [markerQuery, setMarkerQuery] = useState('');
+const [sampleIdx, setSampleIdx] = useState(0);
+  const [bloodGuess, setBloodGuess] = useState('');
+
+  const samples = [
+    { antiA: true, antiB: false, antiD: true, type: 'A+', donor: 'A+, A-, O+, O-' },
+    { antiA: false, antiB: true, antiD: false, type: 'B-', donor: 'B-, O-' },
+    { antiA: true, antiB: true, antiD: true, type: 'AB+', donor: 'Universal Recipient (All)' },
+    { antiA: false, antiB: false, antiD: false, type: 'O-', donor: 'O- only (Universal Donor)' }
+  ];
+  const currentSample = samples[sampleIdx % samples.length];
+  const coagPatterns = [
+    { name: 'DIC', pt: '↑', aptt: '↑', fib: '↓', ddimer: '↑↑', plts: '↓', note: 'Consumption coagulopathy; schistocytes on smear' },
+    { name: 'Hemophilia A / B', pt: 'Normal', aptt: '↑', fib: 'Normal', ddimer: 'Normal', plts: 'Normal', note: 'Factor VIII (A) or IX (B); corrects on mixing study' },
+    { name: 'Vitamin K Deficiency / Warfarin', pt: '↑↑', aptt: '↑', fib: 'Normal', ddimer: 'Normal', plts: 'Normal', note: 'Factors II, VII, IX, X, Protein C & S' },
+    { name: 'vWD', pt: 'Normal', aptt: 'Normal / ↑', fib: 'Normal', ddimer: 'Normal', plts: 'Normal', note: 'Mucocutaneous bleeding; ↑ bleeding time' },
+    { name: 'TTP / HUS', pt: 'Normal', aptt: 'Normal', fib: 'Normal', ddimer: 'Normal', plts: '↓↓', note: 'Microangiopathic hemolytic anemia + schistocytes' }
+  ];
+
+  const cdMarkers = [
+    { key: 't(9;22)', assoc: 'CML / ALL (Philadelphia)', detail: 'BCR-ABL tyrosine kinase → treat with Imatinib' },
+    { key: 't(15;17)', assoc: 'APL (AML M3)', detail: 'PML-RARA → Auer rods, DIC risk; treat with ATRA' },
+    { key: 't(14;18)', assoc: 'Follicular Lymphoma', detail: 'BCL-2 overexpression (blocks apoptosis)' },
+    { key: 't(8;14)', assoc: 'Burkitt Lymphoma', detail: 'c-MYC activation; "starry sky" appearance' },
+    { key: 'CD10 / CD19 / CD20', assoc: 'B-Cell Lineage', detail: 'CD20 target of Rituximab; CD10+ in B-ALL & Follicular' },
+    { key: 'CD15 / CD30', assoc: 'Hodgkin Lymphoma', detail: 'Reed-Sternberg cells ("owl eyes")' },
+    { key: 'CD34', assoc: 'Hematopoietic Stem Cells / Blasts', detail: 'Marker of acute leukemia blasts (ALL/AML)' }
+  ].filter(m =>
+    `${m.key} ${m.assoc} ${m.detail}`.toLowerCase().includes(markerQuery.toLowerCase())
+  );
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap gap-2">
+        {[
+          { id: 'coag', label: 'Coagulation Lab Panel' },
+          { id: 'anemia', label: 'Anemia Workup Flow' },
+          { id: 'markers', label: 'CD Markers & Translocations' }, 
+      { id: 'blood-lab', label: 'Blood Typing Lab' }
+        ].map(t => (
+          <button
+            key={t.id}
+            onClick={() => setTab(t.id)}
+            className={`px-4 py-2 rounded-xl text-xs font-medium border cursor-pointer ${
+              tab === t.id
+                ? 'bg-[#4F6F5B] text-white border-[#4F6F5B]'
+                : 'bg-white border-[#E6DFD5] text-[#2C2E2B]'
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'coag' && (
+        <div className="bg-white border border-[#E6DFD5] rounded-2xl p-5 overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="border-b border-[#E6DFD5] text-[#525550]">
+              <tr>
+                <th className="py-2 pr-3">Condition</th>
+                <th className="py-2 px-3">PT</th>
+                <th className="py-2 px-3">aPTT</th>
+                <th className="py-2 px-3">Fibrinogen</th>
+                <th className="py-2 px-3">D-dimer</th>
+                <th className="py-2 px-3">Platelets</th>
+                <th className="py-2 pl-3">High-Yield Clue</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#F3EFEA]">
+              {coagPatterns.map(row => (
+                <tr key={row.name}>
+                  <td className="py-2.5 pr-3 font-semibold text-[#2C2E2B]">{row.name}</td>
+                  <td className="py-2.5 px-3">{row.pt}</td>
+                  <td className="py-2.5 px-3">{row.aptt}</td>
+                  <td className="py-2.5 px-3">{row.fib}</td>
+                  <td className="py-2.5 px-3">{row.ddimer}</td>
+                  <td className="py-2.5 px-3">{row.plts}</td>
+                  <td className="py-2.5 pl-3 text-[#525550]">{row.note}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {tab === 'anemia' && (
+        <div className="grid md:grid-cols-3 gap-4">
+          <div className="bg-white border border-[#E6DFD5] rounded-2xl p-4 space-y-2 text-xs">
+            <h3 className="font-semibold text-sm text-[#4F6F5B]">Microcytic (MCV &lt; 80)</h3>
+            <p><strong>Iron Deficiency:</strong> ↓ Ferritin, ↑ TIBC, microcytic hypochromic</p>
+            <p><strong>ACD:</strong> ↑ Ferritin, ↓ TIBC, ↑ Hepcidin</p>
+            <p><strong>Thalassemia:</strong> Normal Ferritin, target cells, ↑ RBC count</p>
+            <p><strong>Sideroblastic:</strong> ↑ Iron, ringed sideroblasts</p>
+          </div>
+          <div className="bg-white border border-[#E6DFD5] rounded-2xl p-4 space-y-2 text-xs">
+            <h3 className="font-semibold text-sm text-[#4F6F5B]">Normocytic (MCV 80–100)</h3>
+            <p><strong>High Retic (&gt;2%):</strong> Hemolysis (schistocytes, spherocytes, ↑ LDH, ↓ haptoglobin) or acute blood loss</p>
+            <p><strong>Low Retic (&lt;2%):</strong> Early ACD, CKD (↓ EPO), aplastic anemia</p>
+          </div>
+          <div className="bg-white border border-[#E6DFD5] rounded-2xl p-4 space-y-2 text-xs">
+            <h3 className="font-semibold text-sm text-[#4F6F5B]">Macrocytic (MCV &gt; 100)</h3>
+            <p><strong>Megaloblastic:</strong> Hypersegmented neutrophils; B12 (↑ homocysteine, ↑ MMA) vs. Folate (↑ homocysteine, normal MMA)</p>
+            <p><strong>Non-megaloblastic:</strong> Liver disease, alcohol, hypothyroidism, MDS</p>
+          </div>
+        </div>
+      )}
+
+      {tab === 'markers' && (
+        <div className="bg-white border border-[#E6DFD5] rounded-2xl p-5 space-y-3">
+          <input
+            type="text"
+            value={markerQuery}
+            onChange={e => setMarkerQuery(e.target.value)}
+            placeholder="Search t(9;22), CD20, APL, Burkitt..."
+            className="w-full px-3.5 py-2 bg-[#FBF9F6] border border-[#E6DFD5] rounded-xl text-xs focus:outline-none focus:border-[#4F6F5B]"
+          />
+          <div className="divide-y divide-[#F3EFEA] text-xs">
+            {cdMarkers.map(m => (
+              <div key={m.key} className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                <div>
+                  <span className="font-mono font-semibold text-[#4F6F5B] mr-2">{m.key}</span>
+                  <span className="font-medium text-[#2C2E2B]">{m.assoc}</span>
+                </div>
+                <span className="text-[#525550]">{m.detail}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      )}
+
+      {tab === 'blood-lab' && (
+        <div className="bg-white border border-[#E6DFD5] rounded-2xl p-5 space-y-4">
+          <div className="flex gap-4 justify-center">
+            {[
+              { label: 'Anti-A', clumped: currentSample.antiA },
+              { label: 'Anti-B', clumped: currentSample.antiB },
+              { label: 'Anti-D (Rh)', clumped: currentSample.antiD }
+            ].map(well => (
+              <div key={well.label} className="text-center space-y-1.5">
+                <div
+                  className={`w-16 h-16 rounded-full border-2 flex items-center justify-center text-[10px] font-bold ${
+                    well.clumped
+                      ? 'bg-red-700/90 border-red-900 text-white border-dashed'
+                      : 'bg-red-100 border-red-300 text-red-900'
+                  }`}
+                >
+                  {well.clumped ? 'CLUMPED' : 'SMOOTH'}
+                </div>
+                <div className="text-xs font-semibold text-[#2C2E2B]">{well.label}</div>
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-wrap justify-center gap-2">
+            {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map(t => (
+              <button
+                key={t}
+                onClick={() => setBloodGuess(t)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-medium border cursor-pointer ${
+                  bloodGuess === t
+                    ? t === currentSample.type
+                      ? 'bg-emerald-700 text-white border-emerald-700'
+                      : 'bg-red-700 text-white border-red-700'
+                    : 'bg-[#FBF9F6] border-[#E6DFD5]'
+                }`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+          {bloodGuess && (
+            <div className="text-center text-xs space-y-1">
+              <p className={bloodGuess === currentSample.type ? 'text-emerald-800 font-semibold' : 'text-red-800 font-semibold'}>
+                {bloodGuess === currentSample.type
+                  ? `Correct! Type ${currentSample.type} — Compatible donors: ${currentSample.donor}`
+                  : `Not quite. Try again or check which wells clumped (agglutinated).`}
+              </p>
+              <button
+                onClick={() => { setSampleIdx(i => i + 1); setBloodGuess(''); }}
+                className="px-3 py-1 bg-[#4F6F5B] text-white rounded-lg text-xs cursor-pointer"
+              >
+                Next Sample
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+    </div>
+  );
+};
   const StudyGuidesView = () => {
     
     
@@ -1984,6 +2178,73 @@ Please organize the guide cleanly with:
     const [filter, setFilter] = useState('All'); // All | Unseen | Incorrect | Bookmarked
     const [activeIdx, setActiveIdx] = useState(0);
     const [revealed, setRevealed] = useState(false);
+    const [genTopic, setGenTopic] = useState('Heme Biosynthesis & Porphyrias');
+const [genDiff, setGenDiff] = useState('Hard');
+const [genLoading, setGenLoading] = useState(false);
+  const [confidence, setConfidence] = useState('Somewhat Sure');
+const [strikeouts, setStrikeouts] = useState({});
+const [choiceChanges, setChoiceChanges] = useState([]);
+const [allChoicesReply, setAllChoicesReply] = useState('');
+const [allChoicesLoading, setAllChoicesLoading] = useState(false);
+
+const toggleStrikeout = (qId, optIdx) => {
+  const key = `${qId}-${optIdx}`;
+  setStrikeouts(prev => ({ ...prev, [key]: !prev[key] }));
+};
+
+const explainAllChoices = async (q) => {
+  setAllChoicesLoading(true);
+  try {
+    const res = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        prompt: `For this AUA HML question:\n${q.stem}\nOptions: ${q.options.join(' | ')}\nCorrect: ${q.answer}\nGive a crisp 1-sentence reason for EACH choice (A, B, C, D) explaining why the correct one is right and what buzzword would make each wrong one right.`
+      })
+    });
+    const data = await res.json();
+    setAllChoicesReply(data.text || 'No response.');
+  } catch {
+    setAllChoicesReply('Error reaching /api/generate.');
+  } finally {
+    setAllChoicesLoading(false);
+  }
+};  
+
+const generateMoreMCQs = async () => {
+  setGenLoading(true);
+  try {
+    const prompt = `Generate 5 brand-new USMLE Step 1 / AUA Semester 3 HML multiple-choice questions on: "${genTopic}". Difficulty: ${genDiff}.
+Return ONLY a valid JSON array (no markdown fences, no extra text) where each item has:
+{
+  "id": "ai-${Date.now()}-1",
+  "topic": "${genTopic}",
+  "difficulty": "${genDiff}",
+  "stem": "Clinical vignette...",
+  "options": ["A. ...", "B. ...", "C. ...", "D. ..."],
+  "answer": "B",
+  "explanation": "High-yield explanation + why each other option is wrong."
+}`;
+    const res = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt })
+    });
+    const data = await res.json();
+    const cleaned = (data.text || '').replace(/```json|```/g, '').trim();
+    const newQuestions = JSON.parse(cleaned);
+    if (Array.isArray(newQuestions) && newQuestions.length > 0) {
+      setMcqs(prev => [...newQuestions, ...prev]);
+      showToast(`Added ${newQuestions.length} new AI MCQs to your bank!`);
+    } else {
+      showToast('AI returned an unexpected format. Try again.');
+    }
+  } catch {
+    showToast('Could not parse AI questions. Try again.');
+  } finally {
+    setGenLoading(false);
+  }
+};
 
     const filteredQs = useMemo(() => {
       return mcqs.filter(q => {
@@ -2018,6 +2279,31 @@ Please organize the guide cleanly with:
 
     return (
       <div className="space-y-5 max-w-4xl">
+        <div className="flex flex-wrap items-center gap-2 bg-[#F3EFEA] border border-[#E6DFD5] rounded-2xl p-3">
+  <input
+    type="text"
+    value={genTopic}
+    onChange={e => setGenTopic(e.target.value)}
+    placeholder="Topic (e.g., Warm vs Cold AIHA, CML t(9;22), TTP vs HUS)..."
+    className="flex-1 min-w-[220px] px-3 py-1.5 bg-white border border-[#E6DFD5] rounded-xl text-xs"
+  />
+  <select
+    value={genDiff}
+    onChange={e => setGenDiff(e.target.value)}
+    className="px-3 py-1.5 bg-white border border-[#E6DFD5] rounded-xl text-xs"
+  >
+    <option value="Standard">Standard</option>
+    <option value="Medium">Medium</option>
+    <option value="Hard">Hard</option>
+  </select>
+  <button
+    onClick={generateMoreMCQs}
+    disabled={genLoading}
+    className="px-3.5 py-1.5 bg-[#4F6F5B] text-white rounded-xl text-xs font-medium cursor-pointer disabled:opacity-50"
+  >
+    {genLoading ? 'Generating 5 MCQs...' : '+ Generate 5 AI MCQs'}
+  </button>
+</div>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h1 className="font-serif text-2xl font-semibold text-[#2C2E2B]">MCQ Question Bank</h1>
@@ -2062,7 +2348,22 @@ Please organize the guide cleanly with:
 
             {/* Stem */}
             <p className="text-[15px] text-[#2C2E2B] leading-relaxed font-medium">{current.stem}</p>
-
+<div className="flex items-center gap-2 text-[11px] mb-2">
+  <span className="text-[#525550] font-medium">Confidence:</span>
+  {['Guessing', 'Somewhat Sure', 'Locked In'].map(level => (
+    <button
+      key={level}
+      onClick={() => setConfidence(level)}
+      className={`px-2.5 py-1 rounded-full border cursor-pointer ${
+        confidence === level
+          ? 'bg-[#4F6F5B] text-white border-[#4F6F5B]'
+          : 'bg-white border-[#E6DFD5] text-[#2C2E2B]'
+      }`}
+    >
+      {level}
+    </button>
+  ))}
+</div>
             {/* Options */}
             <div className="space-y-2.5">
               {current.options.map((opt, idx) => {
@@ -2075,10 +2376,11 @@ Please organize the guide cleanly with:
                 }
                 return (
                   <button
-                    key={idx}
-                    onClick={() => handleSelect(idx)}
-                    className={`w-full text-left px-4 py-3 rounded-xl border text-sm transition-all cursor-pointer flex items-center justify-between ${cls}`}
-                  >
+  key={idx}
+  onClick={() => handleSelect(idx)}
+  onContextMenu={e => { e.preventDefault(); toggleStrikeout(current.id, idx); }}
+  className={`w-full text-left px-4 py-3 rounded-xl border text-sm transition-all flex items-center justify-between gap-2 cursor-pointer ${cls} ${strikeouts[`${current.id}-${idx}`] ? 'line-through opacity-50' : ''}`}
+>
                     <span>{opt}</span>
                     {(revealed || currentAttempt) && isCorrect && <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />}
                     {(revealed || currentAttempt) && isSelected && !isCorrect && <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />}
@@ -2094,6 +2396,18 @@ Please organize the guide cleanly with:
                   Explanation • Source: {current.source} ({current.page})
                 </div>
                 <p className="text-sm text-[#2C2E2B] leading-relaxed">{current.explanation}</p>
+                <button
+  onClick={() => explainAllChoices(current)}
+  disabled={allChoicesLoading}
+  className="mt-2 px-3 py-1.5 bg-[#F3EFEA] border border-[#E6DFD5] rounded-xl text-xs font-medium text-[#2C2E2B] hover:border-[#4F6F5B] cursor-pointer"
+>
+  {allChoicesLoading ? 'Breaking down choices...' : 'Explain All Choices'}
+</button>
+{allChoicesReply && (
+  <div className="mt-2 p-3 bg-[#FBF9F6] border border-[#E6DFD5] rounded-xl text-xs whitespace-pre-wrap">
+    {allChoicesReply}
+  </div>
+)}
                 <div className="space-y-1 pt-2 border-t border-[#E6DFD5]">
                   <div className="text-xs font-semibold text-[#525550]">Why other options are incorrect:</div>
                   {current.distractors.map((d, i) => (
