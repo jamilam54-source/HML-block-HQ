@@ -1914,9 +1914,7 @@ const [sampleIdx, setSampleIdx] = useState(0);
     </div>
   );
 };
-    </div>
-  );
-};
+    
   const StudyGuidesView = () => {
     
     
